@@ -153,6 +153,9 @@ Streams define message storage. They hold messages and enforce limits like size,
 | `max_msgs_per_subject`| int64 | | Maximum number of messages retained per unique subject. |
 | `replicas` | int | `1` to `5` | Number of JetStream cluster replicas for this stream. |
 | `no_ack` | bool | `true`, `false` | If `true`, disables acknowledgements for messages received by this stream. |
+| `allow_direct` | bool | `true`, `false` | If `true`, enables the direct get API on the stream, letting readers fetch messages (including a whole subject, batched) without creating a consumer. Consumer creation on a replicated stream is a Raft operation, so this matters for read-heavy access patterns. |
+
+*Note: `allow_direct` is only reconciled when set to `true`. Removing it (or setting it to `false`) will not disable direct get on a stream that already has it enabled.*
 
 **Example:**
 ```yaml
@@ -164,6 +167,7 @@ storage: file
 retention: limits
 max_age: 24h
 replicas: 3
+allow_direct: true
 ```
 
 ### Consumer

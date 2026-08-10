@@ -24,6 +24,11 @@ type StreamSpec struct {
 	Discard           string   `yaml:"discard"`
 	Description       string   `yaml:"description"`
 	NoAck             bool     `yaml:"no_ack"`
+	// AllowDirect enables the direct get API on the stream, letting readers
+	// fetch messages (including a whole subject, batched) without creating a
+	// consumer. Consumer creation on a replicated stream is a Raft operation,
+	// so this matters for any read-heavy access pattern.
+	AllowDirect bool `yaml:"allow_direct"`
 }
 
 type ConsumerSpec struct {
@@ -75,6 +80,7 @@ func toStreamConfig(spec StreamSpec) (jetstream.StreamConfig, error) {
 		Replicas:          spec.Replicas,
 		Description:       spec.Description,
 		NoAck:             spec.NoAck,
+		AllowDirect:       spec.AllowDirect,
 	}
 
 	switch strings.ToLower(spec.Storage) {
@@ -253,6 +259,10 @@ func streamConfigEqual(existing jetstream.StreamConfig, spec StreamSpec) bool {
 	}
 
 	if spec.NoAck && existing.NoAck != desired.NoAck {
+		return false
+	}
+
+	if spec.AllowDirect && existing.AllowDirect != desired.AllowDirect {
 		return false
 	}
 
